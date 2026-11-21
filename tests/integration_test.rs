@@ -1,8 +1,8 @@
-// Integration test for SigmaOS-mint-appstream
+// Integration test for SigmaOS-appstream
 // Verifies the crate builds and links as a dependency.
 #![allow(unused_imports)]
 
-use mint_appstream as _;
+use sigmaos_appstream as _;
 
 #[test]
 fn crate_links_and_runs() {

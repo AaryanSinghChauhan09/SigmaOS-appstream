@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-//! SigmaOS-mint-appstream: mint appstream component model.
+//! SigmaOS-appstream: mint appstream component model.
 //!
 //! Real implementation: appstreams, events, validation, deterministic storage.
 //! Replaces the placeholder stub.

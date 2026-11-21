@@ -1,4 +1,4 @@
-# SigmaOS-mint-appstream
+# SigmaOS-appstream
 
 AppStream for SigmaOS inspired by Linux Mint
 

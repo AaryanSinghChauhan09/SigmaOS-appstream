@@ -1,10 +1,10 @@
 [package]
-name = "SigmaOS-mint-appstream"
+name = "SigmaOS-appstream"
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
 description = "SigmaOS mint-appstream component"
 
 [lib]
-name = "mint_appstream"
+name = "sigmaos_appstream"
 path = "src/lib.rs"
