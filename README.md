@@ -1,6 +1,6 @@
 # SigmaOS-appstream
 
-AppStream for SigmaOS inspired by Linux Mint
+AppStream for SigmaOS SigmaOS-native component
 
 - **Category:** Utilities
 - **Engine:** appstream

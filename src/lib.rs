@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS-appstream: mint appstream component model.
 //!
 //! Real implementation: appstreams, events, validation, deterministic storage.

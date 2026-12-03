@@ -3,7 +3,7 @@ name = "SigmaOS-appstream"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "AppStream for SigmaOS inspired by Linux Mint"
+description = "AppStream for SigmaOS SigmaOS-native component"
 upstream = []
 
 [contract]

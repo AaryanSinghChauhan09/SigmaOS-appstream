@@ -1,7 +1,7 @@
 # SigmaOS-SigmaOS-appstream Component Wiki
 
 ## Overview
-SigmaOS-SigmaOS-appstream provides AppStream for SigmaOS inspired by Linux Mint for the SigmaOS operating system. It demonstrates the subsystem and integration within the SigmaOS ecosystem, following the principles of clear abstraction and deterministic initialization.
+SigmaOS-SigmaOS-appstream provides AppStream for SigmaOS SigmaOS-native component
 
 ## Principles
 - Single Responsibility
