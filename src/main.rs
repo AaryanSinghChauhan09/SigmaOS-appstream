@@ -1,20 +1,19 @@
-//! SigmaOS-appstream — CLI over the persistent appstream store.
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! sigmaos-appstream — query the installed application catalog.
 //!
-//! Commands:
-//!   appstream add <id> <name> [kind] [detail]
-//!   appstream list
-//!   event add <id> <subject> [detail] [timestamp]
-//!   event list
-//!   stats
+//! usage: sigmaos-appstream <command>
+//!   search <query>            ranked search over name/id/keywords
+//!   info <id>                 component details
+//!   list [category]           list components (optionally by category)
+//!   categories                list all categories in use
+//!   stats                     catalog counts
 //!
-//! Store location: `--store PATH`, `$SIGMAOS_APPSTREAM_STORE`, else
-//! `$XDG_STATE_HOME/sigmaos/appstream.db`.
+//! Scans /usr/share/{applications,metainfo,app-info},
+//! /usr/local/share/*, and ~/.local/share/applications.
 
-use std::path::PathBuf;
 use std::process::ExitCode;
-use std::time::{SystemTime, UNIX_EPOCH};
 
-use sigmaos_appstream::{Appstream, Event, MintAppstream};
+use sigmaos_appstream::Catalog;
 
 fn fail(msg: impl std::fmt::Display) -> ExitCode {
     eprintln!("sigmaos-appstream: {msg}");
@@ -23,53 +22,24 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
 
 fn usage() -> ! {
     eprintln!(
-        "usage: sigmaos-appstream [--store PATH] <command>\n\
+        "usage: sigmaos-appstream <command>\n\
          \n\
          commands:\n\
-         \x20 appstream add <id> <name> [kind] [detail]\n\
-         \x20 appstream list\n\
-         \x20 event add <id> <subject> [detail] [timestamp]\n\
-         \x20 event list\n\
+         \x20 search <query>\n\
+         \x20 info <id>\n\
+         \x20 list [category]\n\
+         \x20 categories\n\
          \x20 stats"
     );
     std::process::exit(2);
 }
 
-fn store_path(args: &[String]) -> Result<(PathBuf, Vec<String>), ExitCode> {
-    let mut path = std::env::var("SIGMAOS_APPSTREAM_STORE")
-        .map(PathBuf::from)
-        .ok()
-        .or_else(|| {
-            std::env::var("XDG_STATE_HOME")
-                .ok()
-                .map(|d| PathBuf::from(d).join("sigmaos/appstream.db"))
-        })
-        .or_else(|| {
-            std::env::var("HOME")
-                .ok()
-                .map(|h| PathBuf::from(h).join(".local/state/sigmaos/appstream.db"))
-        })
-        .unwrap_or_else(|| PathBuf::from("appstream.db"));
-    let mut rest = Vec::new();
-    let mut it = args.iter();
-    while let Some(a) = it.next() {
-        if a == "--store" {
-            match it.next() {
-                Some(p) => path = PathBuf::from(p),
-                None => return Err(fail("--store requires a path")),
-            }
-        } else {
-            rest.push(a.clone());
-        }
+fn load_catalog() -> Result<Catalog, ExitCode> {
+    let mut cat = Catalog::new();
+    match cat.scan_system() {
+        Ok(_) => Ok(cat),
+        Err(e) => Err(fail(format!("catalog scan failed: {e}"))),
     }
-    Ok((path, rest))
-}
-
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
 }
 
 fn main() -> ExitCode {
@@ -77,88 +47,98 @@ fn main() -> ExitCode {
     if args.iter().any(|a| a == "--help" || a == "-h") {
         usage();
     }
-    let (path, rest) = match store_path(&args) {
-        Ok(v) => v,
+    let cat = match load_catalog() {
+        Ok(c) => c,
         Err(code) => return code,
     };
-    let mut store = match MintAppstream::load_from(&path) {
-        Ok(s) => s,
-        Err(e) => return fail(format!("cannot load {}: {e}", path.display())),
+    let Some(cmd) = args.first().map(String::as_str) else {
+        usage()
     };
-    let (cmd, rest) = match rest.split_first() {
-        Some((c, sub)) => (c.as_str(), sub),
-        None => usage(),
-    };
+    let rest = &args[1..];
 
-    let mut dirty = false;
     match cmd {
-        "appstream" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, name) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(n)) => (i.clone(), n.clone()),
-                    _ => usage(),
-                };
-                let kind = rest.get(3).cloned().unwrap_or_else(|| "default".into());
-                let detail = rest.get(4).cloned().unwrap_or_default();
-                match store.add_appstream(Appstream {
-                    id,
-                    name,
-                    kind,
-                    detail,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
-                }
-            }
-            Some("list") => {
-                for it in store.appstreams() {
-                    println!("{}\t{}\t{}\t{}", it.id, it.name, it.kind, it.detail);
-                }
-            }
-            _ => usage(),
-        },
-        "event" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, subject) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(s)) => (i.clone(), s.clone()),
-                    _ => usage(),
-                };
-                let detail = rest.get(3).cloned().unwrap_or_default();
-                let timestamp = match rest.get(4) {
-                    Some(t) => match t.parse::<u64>() {
-                        Ok(v) => v,
-                        Err(_) => return fail(format!("invalid timestamp: {t}")),
-                    },
-                    None => now(),
-                };
-                match store.add_event(Event {
-                    id,
-                    subject,
-                    detail,
-                    timestamp,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
-                }
-            }
-            Some("list") => {
-                for e in store.events() {
-                    println!("{}\t{}\t{}\t{}", e.id, e.subject, e.timestamp, e.detail);
-                }
-            }
-            _ => usage(),
-        },
         "stats" => {
-            println!("appstreams: {}", store.appstream_count());
-            println!("events: {}", store.event_count());
+            println!("components: {}", cat.len());
+            let mut cats: Vec<String> = cat
+                .iter()
+                .flat_map(|c| c.categories.iter().cloned())
+                .collect();
+            cats.sort();
+            cats.dedup();
+            println!("categories: {}", cats.len());
+            ExitCode::SUCCESS
+        }
+        "categories" => {
+            let mut cats: Vec<String> = cat
+                .iter()
+                .flat_map(|c| c.categories.iter().cloned())
+                .collect();
+            cats.sort();
+            cats.dedup();
+            for c in cats {
+                println!("{c}");
+            }
+            ExitCode::SUCCESS
+        }
+        "search" => {
+            let Some(q) = rest.first() else { usage() };
+            for c in cat.search(q).into_iter().take(50) {
+                println!("{}\t{}\t{}", c.id, c.name, c.summary);
+            }
+            ExitCode::SUCCESS
+        }
+        "info" => {
+            let Some(id) = rest.first() else { usage() };
+            let id = id.strip_suffix(".desktop").unwrap_or(id);
+            // Try exact id then desktop-id fallback.
+            let c = cat.get(id).or_else(|| {
+                cat.iter().find(|c| {
+                    c.id == id
+                        || c.id.ends_with(&format!(".{id}"))
+                        || c.id.replace('.', "-").ends_with(id)
+                })
+            });
+            match c {
+                Some(c) => {
+                    println!("Id: {}", c.id);
+                    println!("Name: {}", c.name);
+                    println!("Summary: {}", c.summary);
+                    if !c.description.is_empty() {
+                        println!("Description: {}", c.description);
+                    }
+                    if !c.categories.is_empty() {
+                        println!("Categories: {}", c.categories.join(", "));
+                    }
+                    if !c.keywords.is_empty() {
+                        println!("Keywords: {}", c.keywords.join(", "));
+                    }
+                    if !c.mime_types.is_empty() {
+                        println!("MimeTypes: {}", c.mime_types.join(", "));
+                    }
+                    if !c.license.is_empty() {
+                        println!("License: {}", c.license);
+                    }
+                    if !c.exec.is_empty() {
+                        println!("Exec: {}", c.exec);
+                    }
+                    println!("Source: {}", c.source);
+                    ExitCode::SUCCESS
+                }
+                None => fail(format!("component {id} not found")),
+            }
+        }
+        "list" => {
+            if let Some(cat_name) = rest.first() {
+                for c in cat.by_category(cat_name).into_iter().take(200) {
+                    println!("{}\t{}\t{}", c.id, c.name, c.summary);
+                }
+            } else {
+                for c in cat.iter() {
+                    println!("{}\t{}\t{}", c.id, c.name, c.summary);
+                }
+            }
+            ExitCode::SUCCESS
         }
         _ => usage(),
     }
-
-    if dirty {
-        if let Err(e) = store.save_to(&path) {
-            return fail(format!("cannot save {}: {e}", path.display()));
-        }
-    }
-    ExitCode::SUCCESS
 }
