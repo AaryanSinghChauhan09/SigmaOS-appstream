@@ -21,18 +21,23 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
     ExitCode::FAILURE
 }
 
-fn usage() -> ! {
-    eprintln!(
-        "usage: sigmaos-appstream <command>\n\
+const USAGE: &str = "usage: sigmaos-appstream <command>\n\
          \n\
          commands:\n\
          \x20 search <query>\n\
          \x20 info <id>\n\
          \x20 list [category]\n\
          \x20 categories\n\
-         \x20 stats"
-    );
+         \x20 stats";
+
+fn usage() -> ! {
+    eprintln!("{USAGE}");
     std::process::exit(2);
+}
+
+fn help() -> ! {
+    println!("{USAGE}");
+    std::process::exit(0);
 }
 
 fn load_catalog() -> Result<Catalog, ExitCode> {
@@ -46,7 +51,7 @@ fn load_catalog() -> Result<Catalog, ExitCode> {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "--help" || a == "-h") {
-        usage();
+        help();
     }
     let cat = match load_catalog() {
         Ok(c) => c,
