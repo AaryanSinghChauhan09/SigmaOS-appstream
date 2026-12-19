@@ -1,6 +1,6 @@
 ---
 name: sigmaos-appstream-maintenance
-description: Maintain SigmaOS-appstream (system): AppStream for SigmaOS SigmaOS-native component
+description: "Maintain SigmaOS-appstream (system): AppStream for SigmaOS SigmaOS-native component"
 ---
 
 # SigmaOS-appstream Maintenance & Parity Skill
