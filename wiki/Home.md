@@ -1,6 +1,6 @@
 # SigmaOS-appstream
 
-AppStream for SigmaOS SigmaOS-native component
+sigmaos-appstream — query the installed application catalog.
 
 ## Overview
 
