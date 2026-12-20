@@ -3,7 +3,7 @@ name = "SigmaOS-appstream"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "AppStream for SigmaOS SigmaOS-native component"
+description = "sigmaos-appstream — query the installed application catalog"
 upstream = []
 
 [contract]
