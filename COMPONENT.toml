@@ -7,7 +7,7 @@ description = "sigmaos-appstream — query the installed application catalog"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-appstream"]
 depends_on = ["SigmaOS-system"]
 
 [maturity]
