@@ -1,10 +1,10 @@
 # SigmaOS-appstream Component Wiki
 
-AppStream for SigmaOS SigmaOS-native component
+sigmaos-appstream — query the installed application catalog
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-appstream`
 - **Depends on:** SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust
