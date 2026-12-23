@@ -1,6 +1,6 @@
 # SigmaOS-appstream
 
-- **Description:** sigmaos-appstream — query the installed application catalog
+- **Description:** Query the installed application catalog
 - **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 2 source file(s), ~752 non-empty LOC
 - **Tests:** `tests/` present

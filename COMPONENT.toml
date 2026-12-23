@@ -3,7 +3,7 @@ name = "SigmaOS-appstream"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "sigmaos-appstream — query the installed application catalog"
+description = "Query the installed application catalog"
 license = "GPL-3.0-or-later"
 upstream = []
 

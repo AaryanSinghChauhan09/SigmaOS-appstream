@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** sigmaos-appstream — query the installed application catalog
+- **Description:** Query the installed application catalog
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-appstream` · Version `0.1.0` · Kind `appstream` · Category `Utilities`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No

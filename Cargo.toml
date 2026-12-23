@@ -3,7 +3,7 @@ name = "SigmaOS-appstream"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "sigmaos-appstream — query the installed application catalog"
+description = "Query the installed application catalog"
 
 [lib]
 name = "sigmaos_appstream"

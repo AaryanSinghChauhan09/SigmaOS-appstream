@@ -1,6 +1,6 @@
 # SigmaOS-appstream Component Wiki
 
-sigmaos-appstream — query the installed application catalog
+Query the installed application catalog
 
 ## Component contract
 
